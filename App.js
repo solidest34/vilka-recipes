@@ -192,12 +192,20 @@ function Main() {
   }
   function meta(d) {
     return (
-      <View style={row}>
-        <Text style={{ ...small, color: orange, fontWeight: "700" }}>
+      <View style={{ gap: 3 }}>
+        <Text style={{ color: orange, fontWeight: "600", fontSize: 13 }}>
           {d.country}
         </Text>
-        <Icon name="time-outline" size={16} color={muted} />
-        <Text style={small}>{d.time} мин</Text>
+        <View style={{ ...row, gap: 10, flexWrap: "wrap" }}>
+          <View style={{ ...row, gap: 4 }}>
+            <Icon name="time-outline" size={15} color={muted} />
+            <Text style={{ fontSize: 13, color: muted }}>{d.time} мин</Text>
+          </View>
+          <View style={{ ...row, gap: 3 }}>
+            <Icon name="flame-outline" size={15} color={orange} />
+            <Text style={{ fontSize: 13, color: muted }}>≈{d.kcal} ккал</Text>
+          </View>
+        </View>
       </View>
     );
   }
@@ -205,82 +213,42 @@ function Main() {
     A([]);
     D(d);
   }
-  function card(d, i) {
-    const big = i === 0 && !pantry;
+  const [shopping, showShopping] = useState(false);
+  function card(d) {
     return (
       <View
         key={d.id}
         style={{
           backgroundColor: "white",
-          overflow: "hidden",
-          borderRadius: 24,
+          borderRadius: 18,
           borderWidth: 1,
-          borderColor: "#ece9df",
+          borderColor: "#ebe9e1",
         }}
       >
         <Button
           on={() => open(d)}
-          style={big ? {} : { ...row, padding: 10, gap: 14 }}
+          style={{ ...row, padding: 8, gap: 12, minHeight: 100 }}
         >
           <Image
             source={pics[d.id]}
-            style={
-              big
-                ? { width: "100%", aspectRatio: 1.75 }
-                : { width: "31%", aspectRatio: 0.87, borderRadius: 17 }
-            }
+            style={{ width: 84, height: 84, borderRadius: 13 }}
           />
-          <View
-            style={
-              big
-                ? { padding: 18, gap: 6 }
-                : { flex: 1, gap: 5, paddingVertical: 8 }
-            }
-          >
-            {big && tab === 0 && !country && !q && (
-              <Text
-                style={{
-                  color: green,
-                  letterSpacing: 2,
-                  fontSize: 11,
-                  fontWeight: "800",
-                }}
-              >
-                ВЫБОР ДНЯ
-              </Text>
-            )}
+          <View style={{ flex: 1, gap: 5 }}>
             <Text
               style={{
                 ...title,
-                fontSize: big ? 25 : 18,
-                paddingRight: big ? 0 : 38,
+                fontSize: 17,
+                lineHeight: 20,
+                letterSpacing: -0.35,
+                paddingRight: 32,
               }}
             >
               {d.name}
             </Text>
             {meta(d)}
-            {pantry && have.length > 0 && (
-              <Text
-                style={{
-                  ...small,
-                  color: d.missing.length ? muted : green,
-                  fontWeight: "600",
-                }}
-              >
-                {d.missing.length
-                  ? "Докупить: " + d.missing.join(", ").toLowerCase()
-                  : "✓ Всё есть"}
-              </Text>
-            )}
           </View>
         </Button>
-        <View
-          style={{
-            position: "absolute",
-            right: big ? 14 : 4,
-            top: big ? 14 : 5,
-          }}
-        >
+        <View style={{ position: "absolute", top: 3, right: 2 }}>
           {heart(d)}
         </View>
       </View>
@@ -341,19 +309,14 @@ function Main() {
               }}
             >
               {Object.entries(dish.items).map(([k, v]) => (
-                <Button key={k} on={() => H(toggle(have, k))} style={row}>
-                  <Icon
-                    name={have.includes(k) ? "checkbox" : "square-outline"}
-                    size={22}
-                    color={green}
-                  />
+                <View key={k} style={spread}>
                   <Text style={{ flex: 1, color: ink, fontSize: 16 }}>{k}</Text>
                   <Text style={small}>{v}</Text>
-                </Button>
+                </View>
               ))}
               <Text style={small}>
-                Отметьте продукты, которые есть дома. Соль и вода в подборе не
-                учитываются.
+                На порцию примерно {dish.kcal} ккал. Соль и вода в список не
+                включены.
               </Text>
             </View>
             <View style={spread}>
@@ -397,11 +360,21 @@ function Main() {
                 >
                   {done.includes(i) ? "✓" : i + 1}
                 </Text>
-                <Text
-                  style={{ flex: 1, fontSize: 16, lineHeight: 24, color: ink }}
-                >
-                  {s}
-                </Text>
+                <View style={{ flex: 1, gap: 5 }}>
+                  <Text
+                    style={{
+                      fontSize: 17,
+                      lineHeight: 22,
+                      fontWeight: "700",
+                      color: ink,
+                    }}
+                  >
+                    {s[0]}
+                  </Text>
+                  <Text style={{ fontSize: 15, lineHeight: 23, color: ink }}>
+                    {s[1]}
+                  </Text>
+                </View>
               </Button>
             ))}
             {done.length === dish.steps.length && (
@@ -508,7 +481,26 @@ function Main() {
                   : "Ничего не нашли. Попробуйте изменить фильтры."}
               </Text>
             )}
-            {list.map(card)}
+            {pantry && have.length > 0 && list.length > 0 && (
+              <View style={{ gap: 8 }}>
+                <Chip
+                  text={
+                    shopping ? "Скрыть список покупок" : "Что нужно докупить?"
+                  }
+                  on={() => showShopping(!shopping)}
+                />
+                {shopping &&
+                  list.map((d) => (
+                    <Text key={d.id} style={small}>
+                      <Text style={{ fontWeight: "700" }}>{d.name} — </Text>
+                      {d.missing.length
+                        ? d.missing.join(", ").toLowerCase()
+                        : "всё есть"}
+                    </Text>
+                  ))}
+              </View>
+            )}
+            <View style={{ gap: 9 }}>{list.map(card)}</View>
           </ScrollView>
           <View
             style={{
