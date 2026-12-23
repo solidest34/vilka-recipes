@@ -16,3 +16,8 @@
 
 ## Материалы
 Данные в recipes.js, фотографии TheMealDB и адреса оригиналов в photos/credits.txt. Перед публичной публикацией проверьте права на фотографии.
+
+## Установочная версия 1.0
+Для автономного APK используется Android WebView с локальным HTML из экспорта React Native Web. Интернет не требуется. Минимальная версия Android 8.0. Для нативного запуска используйте основной Expo-проект.
+
+Для повторения сборки создайте в корне проекта папки work и outputs. Выполните `npx expo export --platform web --output-dir work/build`, затем `node offline-apk/pack.js`. Скопируйте содержимое offline-apk в work. Внутри work создайте папки classes, dex, assets. Поместите outputs/Vilka.html в work/assets/index.html. В work также нужны Android Platform 35 (android-35) и Build Tools 35 (android-15). Из work выполните compile.ps1 в PowerShell с JDK 17 в PATH. Подпишите aligned.apk своим ключом через apksigner. Ключи в репозиторий не входят.
